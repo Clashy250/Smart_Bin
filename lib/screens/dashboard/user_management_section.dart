@@ -5,9 +5,9 @@ class UserManagementSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Column(
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
+      children: const [
         Text(
           'User Management',
           style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),

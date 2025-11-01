@@ -15,7 +15,7 @@ class AlertTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListTile(
-      leading: const Icon(Icons.warning, color: Colors.red),
+      leading: Icon(Icons.warning, color: Colors.red),
       title: Text("Bin $binId: $message"),
       subtitle: Text(time),
     );

@@ -6,9 +6,8 @@ import '../dashboard/dashboard_page.dart';
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
 
-  // return State<LoginPage> instead of exposing a private type in public API
   @override
-  State<LoginPage> createState() => _LoginPageState();
+  _LoginPageState createState() => _LoginPageState();
 }
 
 class _LoginPageState extends State<LoginPage>
@@ -31,7 +30,7 @@ class _LoginPageState extends State<LoginPage>
 
     // Initialize title animation
     _titleController = AnimationController(
-      duration: const Duration(seconds: 2),
+      duration: Duration(seconds: 2),
       vsync: this,
     )..repeat(reverse: true);
 
@@ -49,7 +48,7 @@ class _LoginPageState extends State<LoginPage>
       _wordOffsetAnimations.add(
         Tween<Offset>(
           begin: Offset.zero,
-          end: const Offset(0.0, -0.3), // Bounce upward
+          end: Offset(0.0, -0.3), // Bounce upward
         ).animate(delayedAnimation),
       );
 
@@ -66,10 +65,6 @@ class _LoginPageState extends State<LoginPage>
   Widget build(BuildContext context) {
     final authService = Provider.of<AuthService>(context);
     final screenSize = MediaQuery.of(context).size;
-    // Available height after SafeArea and keyboard insets to avoid tiny overflows
-    final availableHeight = screenSize.height -
-        MediaQuery.of(context).padding.vertical -
-        MediaQuery.of(context).viewInsets.vertical;
 
     return Scaffold(
       body: Container(
@@ -88,7 +83,7 @@ class _LoginPageState extends State<LoginPage>
         ),
         child: SingleChildScrollView(
           child: ConstrainedBox(
-            constraints: BoxConstraints(minHeight: availableHeight),
+            constraints: BoxConstraints(minHeight: screenSize.height),
             child: SafeArea(
               child: Padding(
                 padding: EdgeInsets.all(screenSize.width * 0.05),
@@ -99,7 +94,7 @@ class _LoginPageState extends State<LoginPage>
                     Container(
                       width: screenSize.width * 0.3,
                       height: screenSize.width * 0.3,
-                      decoration: const BoxDecoration(
+                      decoration: BoxDecoration(
                         color: Colors.white,
                         shape: BoxShape.circle,
                         boxShadow: [
@@ -125,9 +120,9 @@ class _LoginPageState extends State<LoginPage>
                         vertical: screenSize.height * 0.02,
                       ),
                       decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.9),
+                        color: Colors.white.withAlpha((0.9 * 255).round()),
                         borderRadius: BorderRadius.circular(20),
-                        boxShadow: const [
+                        boxShadow: [
                           BoxShadow(
                             color: Colors.black12,
                             blurRadius: 15,
@@ -176,7 +171,7 @@ class _LoginPageState extends State<LoginPage>
                       decoration: BoxDecoration(
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(20),
-                        boxShadow: const [
+                        boxShadow: [
                           BoxShadow(
                             color: Colors.black12,
                             blurRadius: 20,
@@ -192,7 +187,7 @@ class _LoginPageState extends State<LoginPage>
                               controller: _emailController,
                               decoration: InputDecoration(
                                 labelText: 'Email/Username',
-                                prefixIcon: const Icon(Icons.email),
+                                prefixIcon: Icon(Icons.email),
                                 border: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(15),
                                 ),
@@ -203,8 +198,8 @@ class _LoginPageState extends State<LoginPage>
                               ),
                               validator: (value) =>
                                   value == null || value.isEmpty
-                                      ? 'Please enter your email'
-                                      : null,
+                                  ? 'Please enter your email'
+                                  : null,
                             ),
                             SizedBox(height: screenSize.height * 0.02),
                             TextFormField(
@@ -212,7 +207,7 @@ class _LoginPageState extends State<LoginPage>
                               obscureText: _obscurePassword,
                               decoration: InputDecoration(
                                 labelText: 'Password',
-                                prefixIcon: const Icon(Icons.lock),
+                                prefixIcon: Icon(Icons.lock),
                                 suffixIcon: IconButton(
                                   icon: Icon(
                                     _obscurePassword
@@ -233,40 +228,41 @@ class _LoginPageState extends State<LoginPage>
                               ),
                               validator: (value) =>
                                   value == null || value.isEmpty
-                                      ? 'Please enter your password'
-                                      : null,
+                                  ? 'Please enter your password'
+                                  : null,
                             ),
                             SizedBox(height: screenSize.height * 0.03),
                             authService.isLoading
-                                ? const CircularProgressIndicator()
+                                ? CircularProgressIndicator()
                                 : ElevatedButton(
                                     onPressed: () async {
                                       if (_formKey.currentState!.validate()) {
                                         try {
+                                          final email = _emailController.text
+                                              .trim();
+
                                           await authService.login(
                                             _emailController.text,
                                             _passwordController.text,
                                           );
 
-                                          final email =
-                                              _emailController.text.trim();
-                                          // If you perform async work that uses BuildContext afterwards, guard with mounted:
-                                          // await authService.login(...);
-                                          // if (!mounted) return;
-                                          // Navigator.pushReplacement(...);
+                                          if (!mounted) return;
+
                                           Navigator.pushReplacement(
                                             context,
                                             MaterialPageRoute(
                                               builder: (context) =>
                                                   DashboardPage(
-                                                userName: email.split(
-                                                  '@',
-                                                )[0],
-                                                email: email,
-                                              ),
+                                                    userName: email.split(
+                                                      '@',
+                                                    )[0],
+                                                    email: email,
+                                                  ),
                                             ),
                                           );
                                         } catch (e) {
+                                          if (!mounted) return;
+
                                           ScaffoldMessenger.of(
                                             context,
                                           ).showSnackBar(
@@ -296,7 +292,7 @@ class _LoginPageState extends State<LoginPage>
                                       style: TextStyle(
                                         fontSize:
                                             _getResponsiveFontSize(screenSize) *
-                                                0.8,
+                                            0.8,
                                       ),
                                     ),
                                   ),
@@ -319,16 +315,16 @@ class _LoginPageState extends State<LoginPage>
                                       fontWeight: FontWeight.bold,
                                       fontSize:
                                           _getResponsiveFontSize(screenSize) *
-                                              0.7,
+                                          0.7,
                                     ),
                                   ),
-                                  const SizedBox(height: 5),
+                                  SizedBox(height: 5),
                                   Text(
                                     'Together we can achieve a clean environment.',
                                     style: TextStyle(
                                       fontSize:
                                           _getResponsiveFontSize(screenSize) *
-                                              0.6,
+                                          0.6,
                                     ),
                                   ),
                                   Text(
@@ -336,7 +332,7 @@ class _LoginPageState extends State<LoginPage>
                                     style: TextStyle(
                                       fontSize:
                                           _getResponsiveFontSize(screenSize) *
-                                              0.6,
+                                          0.6,
                                     ),
                                   ),
                                 ],

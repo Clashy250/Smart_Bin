@@ -6,7 +6,7 @@ plugins {
 }
 
 android {
-    namespace = "com.nmait.ac.tz"
+    namespace = "com.example.smart_bin1"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -21,13 +21,18 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.nmait.ac.tz"
+        applicationId = "com.example.smart_bin1"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        // Read Google Maps API key from local.properties (do NOT commit your key).
+        // Add a line like `GOOGLE_MAPS_API_KEY=your_api_key_here` to android/local.properties
+        // or to the project's root local.properties. This keeps the key out of version control.
+        manifestPlaceholders["GOOGLE_MAPS_API_KEY"] =
+            (project.findProperty("GOOGLE_MAPS_API_KEY") ?: "")
     }
 
     buildTypes {

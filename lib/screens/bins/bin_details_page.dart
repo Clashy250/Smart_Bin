@@ -10,11 +10,11 @@ class BinListSection extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        const Text(
+        Text(
           'Available Bins',
           style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
         ),
-        const SizedBox(height: 10),
+        SizedBox(height: 10),
         Expanded(
           child: ListView.builder(
             itemCount: bins.length,

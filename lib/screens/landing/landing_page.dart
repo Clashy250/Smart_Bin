@@ -6,7 +6,7 @@ class LandingPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(
+    return Scaffold(
       body: LoginPage(), // Only shows login screen
     );
   }

@@ -8,7 +8,7 @@ class HomeSection extends StatelessWidget {
   Widget build(BuildContext context) {
     return SingleChildScrollView(
       child: Container(
-        padding: const EdgeInsets.all(20),
+        padding: EdgeInsets.all(20),
         decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topLeft,
@@ -20,12 +20,12 @@ class HomeSection extends StatelessWidget {
           children: [
             // Header
             Container(
-              padding: const EdgeInsets.all(20),
+              padding: EdgeInsets.all(20),
               decoration: BoxDecoration(
                 color: Colors.teal,
                 borderRadius: BorderRadius.circular(15),
               ),
-              child: const Column(
+              child: Column(
                 children: [
                   Icon(Icons.delete, size: 60, color: Colors.white),
                   SizedBox(height: 10),
@@ -47,7 +47,7 @@ class HomeSection extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(height: 30),
+            SizedBox(height: 30),
 
             // Features
             _buildFeatureCard(
@@ -75,21 +75,20 @@ class HomeSection extends StatelessWidget {
               color: Colors.green,
             ),
 
-            const SizedBox(height: 30),
+            SizedBox(height: 30),
             ElevatedButton.icon(
               onPressed: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => const LoginPage()),
+                  MaterialPageRoute(builder: (context) => LoginPage()),
                 );
               },
-              icon: const Icon(Icons.login),
-              label: const Text('Get Started - Login Now'),
+              icon: Icon(Icons.login),
+              label: Text('Get Started - Login Now'),
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.teal,
                 foregroundColor: Colors.white,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 30, vertical: 15),
+                padding: EdgeInsets.symmetric(horizontal: 30, vertical: 15),
               ),
             ),
           ],
@@ -106,7 +105,7 @@ class HomeSection extends StatelessWidget {
   }) {
     return Card(
       elevation: 4,
-      margin: const EdgeInsets.symmetric(vertical: 10),
+      margin: EdgeInsets.symmetric(vertical: 10),
       child: Container(
         decoration: BoxDecoration(
           border: Border(left: BorderSide(color: color, width: 5)),

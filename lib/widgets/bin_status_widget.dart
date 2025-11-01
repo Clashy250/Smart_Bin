@@ -23,13 +23,25 @@ class _BinStatusWidgetState extends State<BinStatusWidget> {
 
   Future<void> _loadStatus() async {
     try {
-      final data = await _service.fetchFeeds(results: 1);
-      final feed =
-          (data['feeds'] as List?)?.first as Map<String, dynamic>? ?? {};
-      setState(() {
-        _status = BinStatusModel.fromFeed(feed);
-        _loading = false;
-      });
+      final feeds = await _service.fetchFeeds();
+      if (feeds.isNotEmpty) {
+        final f = feeds
+            .last; // assume last is the most recent (depends on API ordering)
+        setState(() {
+          _status = BinStatusModel(
+            fillLevel: double.tryParse(f.field2 ?? ''),
+            temperature: double.tryParse(f.field3 ?? ''),
+            latitude: double.tryParse(f.field4 ?? ''),
+            longitude: double.tryParse(f.field5 ?? ''),
+          );
+          _loading = false;
+        });
+      } else {
+        setState(() {
+          _error = 'No feed data available';
+          _loading = false;
+        });
+      }
     } catch (e) {
       setState(() {
         _error = 'Failed to load bin data';
@@ -41,8 +53,9 @@ class _BinStatusWidgetState extends State<BinStatusWidget> {
   @override
   Widget build(BuildContext context) {
     if (_loading) return const CircularProgressIndicator();
-    if (_error != null)
+    if (_error != null) {
       return Text(_error!, style: const TextStyle(color: Colors.red));
+    }
 
     final fill = _status?.fillLevel ?? 0;
     final temp = _status?.temperature ?? 0;
@@ -52,8 +65,10 @@ class _BinStatusWidgetState extends State<BinStatusWidget> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('🟢 Fill Level: ${fill.toStringAsFixed(1)}%',
-            style: const TextStyle(fontSize: 16)),
+        Text(
+          '🟢 Fill Level: ${fill.toStringAsFixed(1)}%',
+          style: const TextStyle(fontSize: 16),
+        ),
         LinearProgressIndicator(value: fill / 100, minHeight: 10),
         const SizedBox(height: 12),
         Text(
@@ -65,8 +80,10 @@ class _BinStatusWidgetState extends State<BinStatusWidget> {
         ),
         const SizedBox(height: 12),
         if (lat != null && lng != null)
-          Text('📍 Location: ($lat, $lng)',
-              style: const TextStyle(fontSize: 16)),
+          Text(
+            '📍 Location: ($lat, $lng)',
+            style: const TextStyle(fontSize: 16),
+          ),
       ],
     );
   }
