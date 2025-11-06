@@ -14,10 +14,15 @@ class AlertTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // MODIFIED: The widget now returns an empty, zero-sized widget to effectively hide/remove the alert from the UI.
+    return const SizedBox.shrink();
+
+    /* Original implementation:
     return ListTile(
       leading: Icon(Icons.warning, color: Colors.red),
       title: Text("Bin $binId: $message"),
       subtitle: Text(time),
     );
+    */
   }
 }

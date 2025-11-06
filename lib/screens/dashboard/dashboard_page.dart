@@ -38,48 +38,7 @@ class _DashboardPageState extends State<DashboardPage> {
         ? "Welcome back, Admin!"
         : "Good morning, ${widget.userName}!";
 
-    // Define metrics with proper typing
-    final List<Map<String, dynamic>> metrics = isAdmin
-        ? [
-            {
-              "title": "Total Bins",
-              "value": "45",
-              "color": Colors.blue,
-              "icon": Icons.delete,
-            },
-            {
-              "title": "Need Attention",
-              "value": "12",
-              "color": Colors.orange,
-              "icon": Icons.warning,
-            },
-            {
-              "title": "Collections Today",
-              "value": "23",
-              "color": Colors.green,
-              "icon": Icons.check_circle,
-            },
-          ]
-        : [
-            {
-              "title": "My Assigned Bins",
-              "value": "8",
-              "color": Colors.blue,
-              "icon": Icons.delete,
-            },
-            {
-              "title": "Pending Tasks",
-              "value": "3",
-              "color": Colors.orange,
-              "icon": Icons.pending_actions,
-            },
-            {
-              "title": "Completed Today",
-              "value": "5",
-              "color": Colors.green,
-              "icon": Icons.task_alt,
-            },
-          ];
+    // NOTE: Hardcoded 'metrics' and 'alerts' variables removed for cleanup.
 
     // Define quickActions with proper typing
     final List<Map<String, dynamic>> quickActions = [
@@ -132,30 +91,6 @@ class _DashboardPageState extends State<DashboardPage> {
       ],
     ];
 
-    final alerts = isAdmin
-        ? [
-            {
-              "binId": "A-101",
-              "message": "Fill level critical",
-              "time": "10:30 AM",
-              "priority": "high",
-            },
-            {
-              "binId": "C-303",
-              "message": "Temperature high",
-              "time": "09:15 AM",
-              "priority": "medium",
-            },
-          ]
-        : [
-            {
-              "binId": "B-202",
-              "message": "Missed collection",
-              "time": "08:45 AM",
-              "priority": "medium",
-            },
-          ];
-
     return Scaffold(
       backgroundColor: Colors.grey.shade50,
       body: CustomScrollView(
@@ -195,7 +130,7 @@ class _DashboardPageState extends State<DashboardPage> {
                                     color: Colors.white,
                                   ),
                                 ),
-                                SizedBox(height: 5),
+                                const SizedBox(height: 5),
                                 Text(
                                   "Here's your waste management overview",
                                   style: TextStyle(
@@ -248,79 +183,48 @@ class _DashboardPageState extends State<DashboardPage> {
               padding: EdgeInsets.all(screenSize.width * 0.04),
               child: Column(
                 children: [
-                  // Metrics Cards (computed from ThingSpeak feeds)
+                  // NEW REPORT CARD
                   SizedBox(height: screenSize.height * 0.02),
-                  Text(
-                    "Overview",
-                    style: TextStyle(
-                      fontSize: _getResponsiveFontSize(screenSize) * 1.1,
-                      fontWeight: FontWeight.bold,
+                  Card(
+                    elevation: 4,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(15),
                     ),
-                  ),
-                  SizedBox(height: screenSize.height * 0.02),
-                  // Use FutureBuilder to compute metrics from feeds
-                  FutureBuilder<List<ThingSpeakFeed>>(
-                    future: _feeds,
-                    builder: (context, snapshot) {
-                      if (snapshot.connectionState == ConnectionState.waiting) {
-                        return const SizedBox(
-                          height: 120,
-                          child: Center(child: CircularProgressIndicator()),
+                    child: ListTile(
+                      contentPadding: EdgeInsets.symmetric(
+                        horizontal: screenSize.width * 0.05,
+                        vertical: screenSize.height * 0.015,
+                      ),
+                      leading: Icon(
+                        Icons.insert_chart_outlined,
+                        color: Colors.teal,
+                        size: screenSize.width * 0.08,
+                      ),
+                      title: Text(
+                        "Report",
+                        style: TextStyle(
+                          fontSize:
+                              _getResponsiveFontSize(screenSize) * 1.2,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      subtitle: const Text(
+                          "View detailed status, historical data, and overall system report."),
+                      trailing: Icon(
+                        Icons.arrow_forward_ios,
+                        size: _getResponsiveFontSize(screenSize) * 0.8,
+                        color: Colors.grey,
+                      ),
+                      onTap: () {
+                        // Assuming the Report card should navigate to the Analytics page.
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => const AnalyticsPage(),
+                          ),
                         );
-                      }
-
-                      if (snapshot.hasError || !snapshot.hasData) {
-                        // Fall back to the default hardcoded metrics if there's an error
-                        final fallback = metrics;
-                        return _buildMetricsGrid(fallback, screenSize);
-                      }
-
-                      final feeds = snapshot.data!;
-
-                      // Compute unique bin IDs using field1 if available, else entryId
-                      final Map<String, ThingSpeakFeed> latestByBin = {};
-                      for (var f in feeds) {
-                        final id =
-                            (f.field1 != null && f.field1!.trim().isNotEmpty)
-                            ? f.field1!.trim()
-                            : f.entryId.toString();
-                        // keep the last seen entry for that bin (assuming feeds are ordered newest-first or similar)
-                        latestByBin[id] = f;
-                      }
-
-                      final totalBins = latestByBin.length;
-                      int needAttention = 0;
-                      int collectionsToday = 0;
-
-                      for (var f in latestByBin.values) {
-                        final level = double.tryParse(f.field2 ?? '0') ?? 0;
-                        if (level >= 80) needAttention += 1;
-                        if (level <= 0) collectionsToday += 1;
-                      }
-
-                      final List<Map<String, dynamic>> computedMetrics = [
-                        {
-                          "title": "Total Bins",
-                          "value": totalBins.toString(),
-                          "color": Colors.blue,
-                          "icon": Icons.delete,
-                        },
-                        {
-                          "title": "Need Attention",
-                          "value": needAttention.toString(),
-                          "color": Colors.orange,
-                          "icon": Icons.warning,
-                        },
-                        {
-                          "title": "Collections Today",
-                          "value": collectionsToday.toString(),
-                          "color": Colors.green,
-                          "icon": Icons.check_circle,
-                        },
-                      ];
-
-                      return _buildMetricsGrid(computedMetrics, screenSize);
-                    },
+                      },
+                    ),
                   ),
 
                   // Quick Actions
@@ -355,11 +259,11 @@ class _DashboardPageState extends State<DashboardPage> {
                           physics: const NeverScrollableScrollPhysics(),
                           gridDelegate:
                               SliverGridDelegateWithFixedCrossAxisCount(
-                                crossAxisCount: screenSize.width < 600 ? 2 : 4,
-                                crossAxisSpacing: 15,
-                                mainAxisSpacing: 15,
-                                childAspectRatio: 2.5,
-                              ),
+                            crossAxisCount: screenSize.width < 600 ? 2 : 4,
+                            crossAxisSpacing: 15,
+                            mainAxisSpacing: 15,
+                            childAspectRatio: 2.5,
+                          ),
                           itemCount: quickActions.length,
                           itemBuilder: (context, index) {
                             final action = quickActions[index];
@@ -403,81 +307,6 @@ class _DashboardPageState extends State<DashboardPage> {
                       ],
                     ),
                   ),
-
-                  // Recent Alerts
-                  SizedBox(height: screenSize.height * 0.04),
-                  Container(
-                    width: double.infinity,
-                    padding: EdgeInsets.all(screenSize.width * 0.04),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(20),
-                      boxShadow: const [
-                        BoxShadow(
-                          color: Colors.black12,
-                          blurRadius: 15,
-                          offset: Offset(0, 5),
-                        ),
-                      ],
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            const Icon(Icons.warning, color: Colors.orange),
-                            const SizedBox(width: 10),
-                            Text(
-                              "Recent Alerts",
-                              style: TextStyle(
-                                fontSize:
-                                    _getResponsiveFontSize(screenSize) * 1.1,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ],
-                        ),
-                        SizedBox(height: screenSize.height * 0.02),
-                        ...alerts.map((alert) {
-                          return Card(
-                            margin: const EdgeInsets.only(bottom: 10),
-                            color: _getAlertColor(alert['priority'] as String),
-                            child: ListTile(
-                              leading: Icon(
-                                Icons.warning,
-                                color: _getAlertIconColor(
-                                  alert['priority'] as String,
-                                ),
-                              ),
-                              title: Text(
-                                "Bin ${alert['binId']}",
-                                style: TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize:
-                                      _getResponsiveFontSize(screenSize) * 0.9,
-                                ),
-                              ),
-                              subtitle: Text(
-                                alert['message'] as String,
-                                style: TextStyle(
-                                  fontSize:
-                                      _getResponsiveFontSize(screenSize) * 0.8,
-                                ),
-                              ),
-                              trailing: Text(
-                                alert['time'] as String,
-                                style: TextStyle(
-                                  fontSize:
-                                      _getResponsiveFontSize(screenSize) * 0.7,
-                                  color: Colors.grey.shade600,
-                                ),
-                              ),
-                            ),
-                          );
-                        }),
-                      ],
-                    ),
-                  ),
                   SizedBox(height: screenSize.height * 0.04),
                 ],
               ),
@@ -500,93 +329,5 @@ class _DashboardPageState extends State<DashboardPage> {
     }
   }
 
-  Color _getAlertColor(String priority) {
-    switch (priority) {
-      case 'high':
-        return Colors.red.shade50;
-      case 'medium':
-        return Colors.orange.shade50;
-      default:
-        return Colors.yellow.shade50;
-    }
-  }
-
-  Color _getAlertIconColor(String priority) {
-    switch (priority) {
-      case 'high':
-        return Colors.red;
-      case 'medium':
-        return Colors.orange;
-      default:
-        return Colors.yellow.shade700;
-    }
-  }
-
-  Widget _buildMetricsGrid(
-    List<Map<String, dynamic>> metrics,
-    Size screenSize,
-  ) {
-    return GridView.builder(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: screenSize.width < 600 ? 3 : 4,
-        crossAxisSpacing: 15,
-        mainAxisSpacing: 15,
-        childAspectRatio: 0.8,
-      ),
-      itemCount: metrics.length,
-      itemBuilder: (context, index) {
-        final metric = metrics[index];
-        return Card(
-          elevation: 4,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(15),
-          ),
-          child: Container(
-            padding: const EdgeInsets.all(15),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  (metric['color'] as Color).withAlpha((0.1 * 255).round()),
-                  (metric['color'] as Color).withAlpha((0.05 * 255).round()),
-                ],
-              ),
-              borderRadius: BorderRadius.circular(15),
-            ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(
-                  metric['icon'] as IconData,
-                  size: screenSize.width * 0.08,
-                  color: metric['color'] as Color,
-                ),
-                const SizedBox(height: 10),
-                Text(
-                  metric['value'] as String,
-                  style: TextStyle(
-                    fontSize: _getResponsiveFontSize(screenSize) * 1.3,
-                    fontWeight: FontWeight.bold,
-                    color: metric['color'] as Color,
-                  ),
-                ),
-                const SizedBox(height: 5),
-                Text(
-                  metric['title'] as String,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: _getResponsiveFontSize(screenSize) * 0.7,
-                    color: Colors.grey.shade700,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
-  }
+  // NOTE: Helper methods _getAlertColor, _getAlertIconColor, and _buildMetricsGrid have been removed.
 }

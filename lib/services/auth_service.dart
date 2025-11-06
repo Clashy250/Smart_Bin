@@ -16,7 +16,7 @@ class AuthService with ChangeNotifier {
     _isLoading = true;
     notifyListeners();
 
-    await Future.delayed(const Duration(seconds: 2));
+    // IMPROVEMENT: Removed mock delay (await Future.delayed(const Duration(seconds: 2));)
 
     if (email == 'admin@smartbin.com' && password == 'admin123') {
       _user = User(

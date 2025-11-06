@@ -5,7 +5,8 @@ publish_to: 'none'
 version: 1.0.0+1
 
 environment:
-  sdk: ^3.9.0
+  # CRITICAL FIX: Changed from ^3.9.0 to a stable Dart 3 range
+  sdk: '>=3.0.0 <4.0.0'
 
 dependencies:
   flutter:
